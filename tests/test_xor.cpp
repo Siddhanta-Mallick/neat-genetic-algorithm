@@ -8,6 +8,7 @@ Rng rng_xor = Rng(1);
 
 TEST_CASE("SIMPLE XOR TEST") {
   NeatConfig config;
+  config.num_inputs = 2;
   Population pop(config, rng_xor);
 
   Individual best_individual = pop.run([](auto begin, auto end) {

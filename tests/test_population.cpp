@@ -89,3 +89,33 @@ TEST_CASE("Population reproduce()", "[Population]") {
     }
   }
 }
+
+TEST_CASE("Population run returns the best across generations", "[Population]") {
+  NeatConfig config;
+  config.population_size = 3;
+  config.numGenerations = 2;
+  Population pop(config, rng_pop);
+  int generation = 0;
+
+  Individual best = pop.run([&](auto begin, auto end) {
+    for (auto it = begin; it != end; ++it)
+      it->fitness = generation == 0 ? -2.0 : -5.0;
+    ++generation;
+  });
+
+  CHECK(generation == 2);
+  CHECK(best.fitness == -2.0);
+}
+
+TEST_CASE("Population run rejects configurations with nothing to evaluate", "[Population]") {
+  NeatConfig config;
+  config.numGenerations = 0;
+  Population no_generations(config, rng_pop);
+  auto evaluate = [](auto, auto) {};
+  CHECK_THROWS_AS(no_generations.run(evaluate), std::invalid_argument);
+
+  config.numGenerations = 1;
+  config.population_size = 0;
+  Population no_individuals(config, rng_pop);
+  CHECK_THROWS_AS(no_individuals.run(evaluate), std::invalid_argument);
+}

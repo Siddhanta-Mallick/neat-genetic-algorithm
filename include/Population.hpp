@@ -4,6 +4,7 @@
 #include "Genotype.hpp"
 #include "Utils.hpp"
 #include <iostream>
+#include <stdexcept>
 #include <vector>
 class Population {
 private:
@@ -21,11 +22,14 @@ public:
   Population(NeatConfig config, Rng &rng);
 
   template <typename FitnessFn> Individual run(FitnessFn compute_fitness) {
+    if (config_.numGenerations <= 0 || individuals_.empty())
+      throw std::invalid_argument("run requires generations and individuals");
     for (int i = 0; i < config_.numGenerations; ++i) {
       compute_fitness(individuals_.begin(), individuals_.end());
       update_best();
       individuals_ = reproduce();
       std::cout << "Generation " << i << "Completed \n";
     }
+    return best_individual_;
   }
 };
