@@ -25,10 +25,14 @@ Population::Population(NeatConfig config, Rng &rng)
 
 void Population::update_best()
 {
-  best_individual_ = *(std::max_element(
+  const auto best = std::max_element(
       individuals_.begin(), individuals_.end(),
-      [](Individual a, Individual b)
-      { return a.fitness < b.fitness; }));
+      [](const Individual &a, const Individual &b)
+      { return a.fitness < b.fitness; });
+  if (!has_best_individual_ || best->fitness > best_individual_.fitness) {
+    best_individual_ = *best;
+    has_best_individual_ = true;
+  }
 }
 
 std::vector<Individual> Population::reproduce()

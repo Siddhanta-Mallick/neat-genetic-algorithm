@@ -44,6 +44,24 @@ TEST_CASE("Population update_best()", "[Population]") {
     // this test will fail because your code will return 5.0 instead of 50.0.
     REQUIRE(pop.best_individual_.fitness == 50.0);
   }
+
+  SECTION("A later improvement replaces the previous best") {
+    pop.individuals_[0].fitness = 60.0;
+    pop.update_best();
+    REQUIRE(pop.best_individual_.fitness == 60.0);
+  }
+
+  SECTION("A worse generation does not replace the best") {
+    pop.individuals_[1].fitness = -2.0;
+    pop.individuals_[0].fitness = -3.0;
+    pop.individuals_[2].fitness = -4.0;
+    pop.has_best_individual_ = false;
+    pop.update_best();
+    for (auto &individual : pop.individuals_)
+      individual.fitness = -5.0;
+    pop.update_best();
+    REQUIRE(pop.best_individual_.fitness == -2.0);
+  }
 }
 
 TEST_CASE("Population reproduce()", "[Population]") {

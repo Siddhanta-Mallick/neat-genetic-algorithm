@@ -10,6 +10,7 @@ private:
   std::vector<Individual> individuals_;
   Indexer genome_indexer_;
   Individual best_individual_;
+  bool has_best_individual_ = false;
   Rng &rng_;
   NeatConfig config_;
 
