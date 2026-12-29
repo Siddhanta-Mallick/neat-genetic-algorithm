@@ -33,6 +33,7 @@ add_executable(neat_tests
     tests/test_crossover.cpp
     tests/test_feedforwardneuralnetwork.cpp
     tests/test_population.cpp
+    tests/test_xor.cpp
 )
 
 target_link_libraries(neat_tests PRIVATE neat_core)
@@ -40,4 +41,4 @@ target_include_directories(neat_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/extern
 add_test(NAME RunNeatTests COMMAND neat_tests)
 
 # Uncomment below for address sanitizer, causes slow execution
-# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address -g")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address -g")

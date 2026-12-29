@@ -3,6 +3,7 @@
 #include "Config.hpp"
 #include "Genotype.hpp"
 #include "Utils.hpp"
+#include <iostream>
 #include <vector>
 class Population {
 private:
@@ -23,6 +24,7 @@ public:
       compute_fitness(individuals_.begin(), individuals_.end());
       update_best();
       individuals_ = reproduce();
+      std::cout << "Generation " << i << "Completed \n";
     }
   }
 };
