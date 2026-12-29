@@ -13,7 +13,8 @@ MutationConfig mutation_config{};
 Population::Population(NeatConfig config, Rng &rng)
     : best_individual_(
           Individual(Genome(rng, -1, config.num_inputs, config.num_outputs))),
-      rng_(rng), config_(config) {
+      rng_(rng), config_(config)
+{
 
   individuals_ = std::vector<Individual>();
   for (int i = 0; i < config.population_size; ++i)
@@ -22,15 +23,19 @@ Population::Population(NeatConfig config, Rng &rng)
                             kFitnessNotComputed});
 }
 
-void Population::update_best() {
+void Population::update_best()
+{
   best_individual_ = *(std::max_element(
       individuals_.begin(), individuals_.end(),
-      [](Individual a, Individual b) { return a.fitness < b.fitness; }));
+      [](Individual a, Individual b)
+      { return a.fitness < b.fitness; }));
 }
 
-std::vector<Individual> Population::reproduce() {
+std::vector<Individual> Population::reproduce()
+{
   std::sort(individuals_.begin(), individuals_.end(),
-            [](Individual a, Individual b) { return a.fitness > b.fitness; });
+            [](Individual a, Individual b)
+            { return a.fitness > b.fitness; });
   auto prev_generation = individuals_;
   // TODO - do we need to preserve the top genomes for next generation ?
   int reproduction_cutoff =
@@ -38,7 +43,8 @@ std::vector<Individual> Population::reproduce() {
   std::vector<Individual> new_generation;
   int spawn_size = config_.population_size;
 
-  while (spawn_size-- > 0) {
+  while (spawn_size-- > 0)
+  {
     const Individual &p1 =
         rng_.choose_random_element(prev_generation, reproduction_cutoff);
     const Individual &p2 =
