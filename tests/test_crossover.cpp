@@ -1,6 +1,8 @@
 #include "../external/catch.hpp"
 
 #include "Genotype.hpp"
+#include "FeedForwardNeuralNetwork.hpp"
+#include <stdexcept>
 
 #define private public
 #include "Crossover.hpp"
@@ -11,6 +13,27 @@ Indexer individualIndexer = Indexer();
 
 Indexer &Crossover::genome_indexer_ = individualIndexer;
 Rng &Crossover::rng_ = rng_cross;
+
+TEST_CASE("crossover preserves the network interface") {
+  Genome first(rng_cross, 101, 2, 1);
+  Genome second(rng_cross, 102, 2, 1);
+  Genome child = Crossover::crossover({first, 2.0}, {second, 1.0});
+
+  CHECK(child.get_num_inputs() == 2);
+  CHECK(child.get_num_outputs() == 1);
+  CHECK((child.get_input_ids() == std::vector<int>{-1, -2}));
+  CHECK(child.get_output_ids() == std::vector<int>{0});
+
+  auto network = FeedForwardNeuralNetwork::create_nn_from_gene(child);
+  CHECK(network.activate({0.0, 1.0}).size() == 1);
+}
+
+TEST_CASE("crossover rejects mismatched network interfaces") {
+  Genome first(rng_cross, 103, 2, 1);
+  Genome second(rng_cross, 104, 3, 1);
+  CHECK_THROWS_AS(Crossover::crossover({first, 2.0}, {second, 1.0}),
+                  std::invalid_argument);
+}
 
 TEST_CASE("test crossover_neuron") {
 

@@ -8,28 +8,33 @@
 
 class Rng;
 
-struct NeuronGene {
+struct NeuronGene
+{
   int neuron_id;
   double bias;
   Activation activation;
 };
 
-struct LinkId {
+struct LinkId
+{
   int input_id;
   int output_id;
 
-  bool operator==(const LinkId &other) const {
+  bool operator==(const LinkId &other) const
+  {
     return (input_id == other.input_id && output_id == other.output_id);
   }
 };
 
-struct LinkGene {
+struct LinkGene
+{
   LinkId link_id;
   double weight;
   bool is_enabled;
 };
 
-class Genome {
+class Genome
+{
 private:
   std::reference_wrapper<Rng> rng_;
   int genome_id;
@@ -39,7 +44,8 @@ private:
   std::vector<LinkGene> links;
 
 public:
-  Genome(Rng &rng, int id);
+  struct Empty {};
+  Genome(Rng &rng, int id, int inputs, int outputs, Empty);
   Genome(Rng &rng, int id, int inputs, int outputs);
   int get_genome_id() const;
   int get_num_inputs() const;
@@ -66,7 +72,8 @@ public:
 
 const double kFitnessNotComputed = -1;
 
-struct Individual {
+struct Individual
+{
   Genome genome;
   double fitness;
 };
