@@ -33,6 +33,7 @@ add_executable(neat_tests
     tests/test_crossover.cpp
     tests/test_feedforwardneuralnetwork.cpp
     tests/test_population.cpp
+    tests/test_boolean_tasks.cpp
     tests/test_xor.cpp
 )
 
