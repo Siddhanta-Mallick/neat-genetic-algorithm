@@ -8,17 +8,19 @@
 #include <cmath>
 #include <vector>
 
-MutationConfig mutation_config{};
+namespace {
+const MutationConfig mutation_config{};
+}
 
-Population::Population(NeatConfig config, Rng &rng)
-    : best_individual_(
-          Individual(Genome(rng, -1, config.num_inputs, config.num_outputs))),
-      rng_(rng), config_(config)
+Population::Population(NeatConfig config, std::optional<long> seed)
+    : rng_(seed), best_individual_(
+          Individual(Genome(rng_, -1, config.num_inputs, config.num_outputs))),
+      config_(config)
 {
 
   individuals_ = std::vector<Individual>();
   for (int i = 0; i < config.population_size; ++i)
-    individuals_.push_back({Genome(rng, genome_indexer_.next(),
+    individuals_.push_back({Genome(rng_, genome_indexer_.next(),
                                    config.num_inputs, config.num_outputs),
                             kFitnessNotComputed});
 }
@@ -54,10 +56,10 @@ std::vector<Individual> Population::reproduce()
     const Individual &p2 =
         rng_.choose_random_element(prev_generation, reproduction_cutoff);
 
-    Genome offspring = Crossover::crossover(p1, p2);
+    Genome offspring = Crossover::crossover(p1, p2, rng_, genome_indexer_);
 
     if (rng_.next_normal() < mutation_config.mutation_probability)
-      Mutation::mutate(offspring);
+      Mutation::mutate(offspring, rng_, mutation_config);
 
     new_generation.push_back(Individual{offspring, kFitnessNotComputed});
   }

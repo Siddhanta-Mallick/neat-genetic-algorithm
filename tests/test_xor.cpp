@@ -4,12 +4,11 @@
 #include "Population.hpp"
 
 #include "Utils.hpp"
-Rng rng_xor = Rng(1);
 
 TEST_CASE("SIMPLE XOR TEST") {
   NeatConfig config;
   config.num_inputs = 2;
-  Population pop(config, rng_xor);
+  Population pop(config, 1);
 
   Individual best_individual = pop.run([](auto begin, auto end) {
     static const std::vector<std::pair<std::vector<double>, double>> xor_data =

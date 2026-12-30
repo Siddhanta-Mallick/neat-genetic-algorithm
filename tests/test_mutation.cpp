@@ -9,12 +9,10 @@
 
 #include "Config.hpp"
 
-Rng rng = Rng(1);
-
-Rng &Mutation::rng_ = rng;
-const MutationConfig &Mutation::mutation_config_ = MutationConfig{};
 
 TEST_CASE("Test random neuron selection logic for mutation") {
+  Rng rng(1);
+  MutationConfig config;
   int id = 1;
 
   SECTION("choose_random_input_or_hidden") {
@@ -24,7 +22,7 @@ TEST_CASE("Test random neuron selection logic for mutation") {
       int num_outputs = 1;
       Genome simple_genome = Genome(rng, id, num_inputs, num_outputs);
       int input_or_hidden_neuron_id =
-          Mutation::choose_random_input_or_hidden(simple_genome);
+          Mutation::choose_random_input_or_hidden(simple_genome, rng);
 
       REQUIRE_FALSE((0 <= input_or_hidden_neuron_id &&
                      input_or_hidden_neuron_id <= num_outputs - 1));
@@ -37,7 +35,7 @@ TEST_CASE("Test random neuron selection logic for mutation") {
       Genome simple_genome = Genome(rng, id, num_inputs, num_outputs);
 
       int input_or_hidden_neuron_id =
-          Mutation::choose_random_input_or_hidden(simple_genome);
+          Mutation::choose_random_input_or_hidden(simple_genome, rng);
 
       REQUIRE_FALSE((0 <= input_or_hidden_neuron_id &&
                      input_or_hidden_neuron_id <= num_outputs - 1));
@@ -52,7 +50,7 @@ TEST_CASE("Test random neuron selection logic for mutation") {
       Genome simple_genome = Genome(rng, id, num_inputs, num_outputs);
 
       int output_or_hidden_neuron_id =
-          Mutation::choose_random_output_or_hidden(simple_genome);
+          Mutation::choose_random_output_or_hidden(simple_genome, rng);
       bool is_hidden_neuron_id =
           (1 <= output_or_hidden_neuron_id &&
            output_or_hidden_neuron_id <= simple_genome.get_num_neurons() - 1);
@@ -69,7 +67,7 @@ TEST_CASE("Test random neuron selection logic for mutation") {
       Genome simple_genome = Genome(rng, id, num_inputs, num_outputs);
 
       int output_or_hidden_neuron_id =
-          Mutation::choose_random_output_or_hidden(simple_genome);
+          Mutation::choose_random_output_or_hidden(simple_genome, rng);
       bool is_hidden_neuron_id =
           (1 <= output_or_hidden_neuron_id &&
            output_or_hidden_neuron_id <= simple_genome.get_num_neurons() - 1);
@@ -82,13 +80,15 @@ TEST_CASE("Test random neuron selection logic for mutation") {
 }
 
 TEST_CASE("Test mutate_add_link") {
+  Rng rng(1);
+  MutationConfig config;
   int id = 1;
   int num_inputs = 3;
   int num_outputs = 1;
   Genome simple_genome = Genome(rng, id, num_inputs, num_outputs);
 
   size_t size_before_mutation = simple_genome.get_links().size();
-  bool success = Mutation::mutate_add_link(simple_genome);
+  bool success = Mutation::mutate_add_link(simple_genome, rng, config);
   bool addLinkSuccess = false;
   if (success)
     addLinkSuccess =
@@ -99,18 +99,22 @@ TEST_CASE("Test mutate_add_link") {
 }
 
 TEST_CASE("Test mutate_remove_link") {
+  Rng rng(1);
+  MutationConfig config;
   int id = 1;
   int num_inputs = 3;
   int num_outputs = 1;
   Genome simple_genome = Genome(rng, id, num_inputs, num_outputs);
 
   size_t countBefore = simple_genome.get_links().size();
-  Mutation::mutate_remove_link(simple_genome);
+  Mutation::mutate_remove_link(simple_genome, rng);
   size_t countAfter = simple_genome.get_links().size();
   REQUIRE(countBefore - 1 == countAfter);
 }
 
 TEST_CASE("Test mutate_add_neuron") {
+  Rng rng(1);
+  MutationConfig config;
   int id = 1;
   int num_inputs = 3;
   int num_outputs = 1;
@@ -118,7 +122,7 @@ TEST_CASE("Test mutate_add_neuron") {
 
   size_t neuronsBefore = simple_genome.get_neurons().size();
   size_t linksBefore = simple_genome.get_links().size();
-  Mutation::mutate_add_hidden_neuron(simple_genome);
+  Mutation::mutate_add_hidden_neuron(simple_genome, rng);
 
   // testing logic is adding a new nerurons splits existing link, thereby the
   // genome having one new neuron and one new link (along with the exsting link)
@@ -131,6 +135,8 @@ TEST_CASE("Test mutate_add_neuron") {
 }
 
 TEST_CASE("Test mutate_remove_hidden_neuron") {
+  Rng rng(1);
+  MutationConfig config;
   int genome_id = 0;
   int num_inputs = 3;
   int num_outputs = 1;
@@ -147,7 +153,7 @@ TEST_CASE("Test mutate_remove_hidden_neuron") {
   int neuron_count_before = simple_genome.get_neurons().size();
   int link_count_before = simple_genome.get_links().size();
 
-  Mutation::mutate_remove_hidden_neuron(simple_genome);
+  Mutation::mutate_remove_hidden_neuron(simple_genome, rng);
 
   int neuron_count_after = simple_genome.get_neurons().size();
   int link_count_after = simple_genome.get_links().size();
@@ -157,21 +163,27 @@ TEST_CASE("Test mutate_remove_hidden_neuron") {
 }
 
 TEST_CASE("Test mutate_add_delta") {
+  Rng rng(1);
+  MutationConfig config;
   double original_value = rng.next();
-  double delta_mutated_value = Mutation::mutate_add_delta(original_value);
+  double delta_mutated_value = Mutation::mutate_add_delta(original_value, rng, config);
   REQUIRE_FALSE(original_value == delta_mutated_value);
 }
 
 TEST_CASE("Test mutate_replace_value") {
+  Rng rng(1);
+  MutationConfig config;
   double original_value = rng.next();
-  double replaced_value = Mutation::mutate_replace_val();
+  double replaced_value = Mutation::mutate_replace_val(rng, config);
   REQUIRE_FALSE(original_value == replaced_value);
 }
 
 TEST_CASE("Test mutate") {
+  Rng rng(1);
+  MutationConfig config;
   int genome_id = 0;
   int num_inputs = 3;
   int num_outputs = 1;
   Genome simple_genome = Genome(rng, genome_id, num_inputs, num_outputs);
-  REQUIRE_NOTHROW(Mutation::mutate(simple_genome));
+  REQUIRE_NOTHROW(Mutation::mutate(simple_genome, rng, config));
 }

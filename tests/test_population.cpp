@@ -4,13 +4,12 @@
 #include "Population.hpp"
 #undef private
 
-Rng rng_pop = Rng(1);
 
 TEST_CASE("Population Initialization", "[Population]") {
   NeatConfig config;
   config.population_size = 15;
 
-  Population pop(config, rng_pop);
+  Population pop(config, 1);
 
   SECTION("Correct number of individuals are created") {
     REQUIRE(pop.individuals_.size() == 15);
@@ -30,7 +29,7 @@ TEST_CASE("Population Initialization", "[Population]") {
 TEST_CASE("Population update_best()", "[Population]") {
   NeatConfig config;
   config.population_size = 3;
-  Population pop(config, rng_pop);
+  Population pop(config, 1);
 
   // Manually assign fitnesses to test the max element logic
   pop.individuals_[0].fitness = 10.0;
@@ -68,7 +67,7 @@ TEST_CASE("Population reproduce()", "[Population]") {
   NeatConfig config;
   config.population_size = 10;
   config.survival_threshold = 0.5;
-  Population pop(config, rng_pop);
+  Population pop(config, 1);
 
   // Give them some arbitrary fitness scores so sorting logic executes properly
   for (int i = 0; i < config.population_size; ++i) {
@@ -94,7 +93,7 @@ TEST_CASE("Population run returns the best across generations", "[Population]") 
   NeatConfig config;
   config.population_size = 3;
   config.numGenerations = 2;
-  Population pop(config, rng_pop);
+  Population pop(config, 1);
   int generation = 0;
 
   Individual best = pop.run([&](auto begin, auto end) {
@@ -110,12 +109,47 @@ TEST_CASE("Population run returns the best across generations", "[Population]") 
 TEST_CASE("Population run rejects configurations with nothing to evaluate", "[Population]") {
   NeatConfig config;
   config.numGenerations = 0;
-  Population no_generations(config, rng_pop);
+  Population no_generations(config, 1);
   auto evaluate = [](auto, auto) {};
   CHECK_THROWS_AS(no_generations.run(evaluate), std::invalid_argument);
 
   config.numGenerations = 1;
   config.population_size = 0;
-  Population no_individuals(config, rng_pop);
+  Population no_individuals(config, 1);
   CHECK_THROWS_AS(no_individuals.run(evaluate), std::invalid_argument);
+}
+
+TEST_CASE("Populations own independent random streams", "[Population]") {
+  NeatConfig config;
+  config.population_size = 8;
+  config.numGenerations = 3;
+  Population first(config, 42);
+  Population second(config, 42);
+  Population other(config, 7);
+  auto evaluate = [](auto begin, auto end) {
+    for (auto it = begin; it != end; ++it)
+      it->fitness = it->genome.get_links().front().weight;
+  };
+
+  Individual best_first = first.run(evaluate);
+  other.run(evaluate);
+  Individual best_second = second.run(evaluate);
+
+  CHECK(best_first.fitness == best_second.fitness);
+  REQUIRE(first.individuals_.size() == second.individuals_.size());
+  for (size_t i = 0; i < first.individuals_.size(); ++i) {
+    const auto &a = first.individuals_[i].genome;
+    const auto &b = second.individuals_[i].genome;
+    REQUIRE(a.get_neurons().size() == b.get_neurons().size());
+    REQUIRE(a.get_links().size() == b.get_links().size());
+    for (size_t j = 0; j < a.get_neurons().size(); ++j) {
+      CHECK(a.get_neurons()[j].neuron_id == b.get_neurons()[j].neuron_id);
+      CHECK(a.get_neurons()[j].bias == b.get_neurons()[j].bias);
+    }
+    for (size_t j = 0; j < a.get_links().size(); ++j) {
+      CHECK(a.get_links()[j].link_id == b.get_links()[j].link_id);
+      CHECK(a.get_links()[j].weight == b.get_links()[j].weight);
+      CHECK(a.get_links()[j].is_enabled == b.get_links()[j].is_enabled);
+    }
+  }
 }

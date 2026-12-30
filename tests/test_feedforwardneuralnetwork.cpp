@@ -6,10 +6,10 @@
 #undef private
 
 // Global mock RNG for deterministic tests
-Rng rng_ffn = Rng(1);
 double sigmoid(double z) { return 1.0 / (1.0 + std::exp(-z)); }
 
 TEST_CASE("Topological Sorting of Neurons", "[FeedForwardNeuralNetwork]") {
+  Rng rng_ffn(1);
   SECTION("Linear chain network") {
     std::vector<int> inputs = {-1};
     std::vector<int> outputs = {1};
@@ -49,6 +49,7 @@ TEST_CASE("Topological Sorting of Neurons", "[FeedForwardNeuralNetwork]") {
 }
 TEST_CASE("Neural Network Creation and Activation",
           "[FeedForwardNeuralNetwork]") {
+  Rng rng_ffn(1);
 
   SECTION("Base fully-connected calculation (No hidden nodes)") {
     int num_inputs = 2;

@@ -3,9 +3,9 @@
 #include "Utils.hpp"
 #include <cstddef>
 
-Rng rng_genome(1);
 
 TEST_CASE("Test Constructor of genome") {
+  Rng rng_genome(1);
   int genome_id = 0;
   int num_inputs = 10;
   int num_outputs = 5;
@@ -18,6 +18,7 @@ TEST_CASE("Test Constructor of genome") {
 }
 
 TEST_CASE("Test find_neuron simple_genome") {
+  Rng rng_genome(1);
   int genome_id = 0;
   int num_inputs = 10;
   int num_outputs = 5;
@@ -33,6 +34,7 @@ TEST_CASE("Test find_neuron simple_genome") {
 }
 
 TEST_CASE("Test find_link simple_genome") {
+  Rng rng_genome(1);
   int genome_id = 0;
   int num_inputs = 10;
   int num_outputs = 5;
@@ -48,6 +50,7 @@ TEST_CASE("Test find_link simple_genome") {
 }
 
 TEST_CASE("Test add_neuron on simple_genome") {
+  Rng rng_genome(1);
   int genome_id = 0;
   int num_inputs = 10;
   int num_outputs = 5;
@@ -74,6 +77,7 @@ TEST_CASE("Test add_neuron on simple_genome") {
 }
 
 TEST_CASE("Test add_link") {
+  Rng rng_genome(1);
   int genome_id = 0;
   int num_inputs = 10;
   int num_outputs = 5;
@@ -99,6 +103,7 @@ TEST_CASE("Test add_link") {
 }
 
 TEST_CASE("Test remove_link") {
+  Rng rng_genome(1);
   int genome_id = 0;
   int num_inputs = 10;
   int num_outputs = 5;
@@ -112,6 +117,7 @@ TEST_CASE("Test remove_link") {
 }
 
 TEST_CASE("Test remove_hideen_neuron") {
+  Rng rng_genome(1);
   int genome_id = 0;
   int num_inputs = 3;
   int num_outputs = 1;

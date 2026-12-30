@@ -4,22 +4,23 @@
 #include "Genotype.hpp"
 #include "Utils.hpp"
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <vector>
 class Population {
 private:
+  Rng rng_;
   std::vector<Individual> individuals_;
   Indexer genome_indexer_;
   Individual best_individual_;
   bool has_best_individual_ = false;
-  Rng &rng_;
   NeatConfig config_;
 
   void update_best();
   std::vector<Individual> reproduce();
 
 public:
-  Population(NeatConfig config, Rng &rng);
+  Population(NeatConfig config, std::optional<long> seed = std::nullopt);
 
   template <typename FitnessFn> Individual run(FitnessFn compute_fitness) {
     if (config_.numGenerations <= 0 || individuals_.empty())

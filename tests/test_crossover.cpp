@@ -8,16 +8,13 @@
 #include "Crossover.hpp"
 #undef private
 
-Rng rng_cross = Rng(1);
-Indexer individualIndexer = Indexer();
-
-Indexer &Crossover::genome_indexer_ = individualIndexer;
-Rng &Crossover::rng_ = rng_cross;
 
 TEST_CASE("crossover preserves the network interface") {
+  Rng rng_cross(1);
+  Indexer individualIndexer;
   Genome first(rng_cross, 101, 2, 1);
   Genome second(rng_cross, 102, 2, 1);
-  Genome child = Crossover::crossover({first, 2.0}, {second, 1.0});
+  Genome child = Crossover::crossover({first, 2.0}, {second, 1.0}, rng_cross, individualIndexer);
 
   CHECK(child.get_num_inputs() == 2);
   CHECK(child.get_num_outputs() == 1);
@@ -29,13 +26,17 @@ TEST_CASE("crossover preserves the network interface") {
 }
 
 TEST_CASE("crossover rejects mismatched network interfaces") {
+  Rng rng_cross(1);
+  Indexer individualIndexer;
   Genome first(rng_cross, 103, 2, 1);
   Genome second(rng_cross, 104, 3, 1);
-  CHECK_THROWS_AS(Crossover::crossover({first, 2.0}, {second, 1.0}),
+  CHECK_THROWS_AS(Crossover::crossover({first, 2.0}, {second, 1.0}, rng_cross, individualIndexer),
                   std::invalid_argument);
 }
 
 TEST_CASE("test crossover_neuron") {
+  Rng rng_cross(1);
+  Indexer individualIndexer;
 
   int shared_id = 12;
   NeuronGene neuron1 = NeuronGene(shared_id, 6.9, ReLU());
@@ -47,7 +48,7 @@ TEST_CASE("test crossover_neuron") {
   bool saw_neuron2_activation = false;
 
   for (int i = 0; i < 100; i++) {
-    NeuronGene child = Crossover::crossover_neuron(neuron1, neuron2);
+    NeuronGene child = Crossover::crossover_neuron(neuron1, neuron2, rng_cross);
 
     REQUIRE(child.neuron_id == shared_id);
 
@@ -76,6 +77,8 @@ TEST_CASE("test crossover_neuron") {
 }
 
 TEST_CASE("test crossover_link") {
+  Rng rng_cross(1);
+  Indexer individualIndexer;
 
   LinkId shared_id = LinkId(12, -3);
   LinkGene link1(shared_id, 3.14, true);
@@ -87,7 +90,7 @@ TEST_CASE("test crossover_link") {
   bool saw_link2_enabled = false;
 
   for (int i = 0; i < 100; i++) {
-    LinkGene child = Crossover::crossover_link(link1, link2);
+    LinkGene child = Crossover::crossover_link(link1, link2, rng_cross);
 
     REQUIRE(child.link_id == shared_id);
 
@@ -116,6 +119,8 @@ TEST_CASE("test crossover_link") {
 }
 
 TEST_CASE("test crossover") {
+  Rng rng_cross(1);
+  Indexer individualIndexer;
   // 1. Common Setup (Mocks / Dependencies)
 
   int num_inputs = 2;  // IDs: 0, 1
@@ -141,7 +146,7 @@ TEST_CASE("test crossover") {
   Individual p2{g2, 50.0};  // Low fitness
 
   SECTION("Crossover routing correctly uses fitness to determine dominance") {
-    Genome child1 = Crossover::crossover(p1, p2);
+    Genome child1 = Crossover::crossover(p1, p2, rng_cross, individualIndexer);
 
     // Child must inherit the disjoint neuron from dominant parent -> neuron
     // with id 2
@@ -158,7 +163,7 @@ TEST_CASE("test crossover") {
     p1.fitness = 10.0;
     p2.fitness = 90.0;
 
-    Genome child2 = Crossover::crossover(p1, p2);
+    Genome child2 = Crossover::crossover(p1, p2, rng_cross, individualIndexer);
 
     // Child should inherit p2's disjoint topology (Neuron 3)
     CHECK(child2.find_neuron(3).has_value());
@@ -172,7 +177,7 @@ TEST_CASE("test crossover") {
   SECTION(
       "crossover_individual handles matching and disjoint genes correctly") {
     // Explicitly calling crossover_individual to isolate its logic
-    Genome child = Crossover::crossover_individual(p1, p2); // p1 is dominant
+    Genome child = Crossover::crossover_individual(p1, p2, rng_cross, individualIndexer); // p1 is dominant
 
     // 1. Check matching genes (Homologous crossover)
     // Both parents had Link(0, -1). The child MUST have it.
@@ -203,7 +208,7 @@ TEST_CASE("test crossover") {
     // dominant parent.
 
     Genome child =
-        Crossover::crossover_individual(p1, p1); // Crossing with self
+        Crossover::crossover_individual(p1, p1, rng_cross, individualIndexer); // Crossing with self
 
     // Should have exactly the same number of neurons and links
     CHECK(child.get_neurons().size() == p1.genome.get_neurons().size());

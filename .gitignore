@@ -66,6 +66,8 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+test.dSYM/
+test
 
 # vscode
 .vscode

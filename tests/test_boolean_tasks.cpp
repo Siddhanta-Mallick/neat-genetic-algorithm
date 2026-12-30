@@ -11,13 +11,12 @@ using Example = std::pair<std::vector<double>, std::vector<double>>;
 
 static void check_boolean_task(int inputs, int outputs,
                                const std::vector<Example> &examples) {
-  Rng population_rng(1);
   NeatConfig config;
   config.num_inputs = inputs;
   config.num_outputs = outputs;
   config.population_size = 60;
   config.numGenerations = 30;
-  Population population(config, population_rng);
+  Population population(config, 1);
 
   Individual best = population.run([&](auto begin, auto end) {
     for (auto it = begin; it != end; ++it) {
