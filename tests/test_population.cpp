@@ -106,6 +106,62 @@ TEST_CASE("Population run returns the best across generations", "[Population]") 
   CHECK(best.fitness == -2.0);
 }
 
+TEST_CASE("Population reports the all-time best at intervals and the end", "[Population]") {
+  NeatConfig config;
+  config.population_size = 3;
+  config.numGenerations = 5;
+  Population pop(config, 1);
+  int evaluated = 0;
+  std::vector<int> generations;
+  std::vector<double> best_fitness;
+  auto best = pop.run([&](auto begin, auto end) {
+    ++evaluated;
+    for (auto it = begin; it != end; ++it)
+      it->fitness = evaluated == 1 ? 10.0 : static_cast<double>(evaluated);
+  }, 2, [&](int generation, const Individual &individual) {
+    CHECK(generation == evaluated);
+    generations.push_back(generation);
+    best_fitness.push_back(individual.fitness);
+  });
+
+  CHECK(generations == std::vector<int>{2, 4, 5});
+  CHECK(best_fitness == std::vector<double>{10.0, 10.0, 10.0});
+  CHECK(best.fitness == 10.0);
+}
+
+TEST_CASE("Population reports the final generation exactly once", "[Population]") {
+  NeatConfig config;
+  config.population_size = 3;
+  config.numGenerations = 4;
+  for (int interval : {2, 10}) {
+    Population pop(config, 1);
+    std::vector<int> generations;
+    pop.run([](auto begin, auto end) {
+      for (auto it = begin; it != end; ++it)
+        it->fitness = 1.0;
+    }, interval, [&](int generation, const Individual &) {
+      generations.push_back(generation);
+    });
+    if (interval == 2)
+      CHECK(generations == std::vector<int>{2, 4});
+    else
+      CHECK(generations == std::vector<int>{4});
+  }
+}
+
+TEST_CASE("Population rejects invalid progress intervals before evaluating", "[Population]") {
+  NeatConfig config;
+  config.population_size = 3;
+  config.numGenerations = 1;
+  Population pop(config, 1);
+  int evaluations = 0;
+  auto evaluate = [&](auto, auto) { ++evaluations; };
+  auto report = [](int, const Individual &) {};
+  CHECK_THROWS_AS(pop.run(evaluate, 0, report), std::invalid_argument);
+  CHECK_THROWS_AS(pop.run(evaluate, -1, report), std::invalid_argument);
+  CHECK(evaluations == 0);
+}
+
 TEST_CASE("Population run rejects configurations with nothing to evaluate", "[Population]") {
   NeatConfig config;
   config.numGenerations = 0;
