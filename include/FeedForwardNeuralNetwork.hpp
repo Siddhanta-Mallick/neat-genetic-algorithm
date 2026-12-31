@@ -18,6 +18,7 @@ struct Neuron {
 
 class FeedForwardNeuralNetwork {
 private:
+  friend class NetworkPersistence;
   std::vector<int> input_ids;
   std::vector<int> output_ids;
   std::vector<Neuron> neurons;
